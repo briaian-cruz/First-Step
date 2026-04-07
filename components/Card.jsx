@@ -21,13 +21,17 @@ export default function ({ id, onDelete, titulo, descripcion, onEdit }) {
         });
       }}
       onLongPress={() =>
-        Alert.alert("Eliminar nota", "Eliminar nota?", [
-          {
-            text: "cancel",
-            onPress: () => console.log("cancelado"),
-          },
-          { text: "yes", onPress: () => onDelete(id) },
-        ])
+        Alert.alert(
+          "¿Deseas eliminar esta nota?",
+          "Si borras esta nota perderas todo el contenido y no se podrá recuperar",
+          [
+            {
+              text: "cancel",
+              onPress: () => console.log("cancelado"),
+            },
+            { text: "yes", onPress: () => onDelete(id) },
+          ],
+        )
       }
     >
       <View className="bg-gray-800 rounded-2xl p-4 mb-3 mx-4">

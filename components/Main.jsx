@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -9,13 +9,15 @@ import {
   KeyboardAvoidingView,
   Pressable,
 } from "react-native";
+import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
 import Card from "./Card";
 
 export default function Main({ navigation }) {
-  const [cards, setCards] = useState([
-    { id: 1, titulo: "ejemplo1", descripcion: "descripcion ej" },
-  ]);
+  const [cards, setCards] = useState([]);
+  const firstRender = useRef(true);
 
   const handleCreate = ({ titulo, descripcion }) => {
     setCards([...cards, { id: Date.now(), titulo, descripcion }]);
@@ -34,6 +36,45 @@ export default function Main({ navigation }) {
   };
 
   const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    const setData = async () => {
+      try {
+        if (firstRender.current == true) {
+          firstRender.current = false;
+          return;
+        }
+        await AsyncStorage.setItem("cards", JSON.stringify(cards));
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    setData();
+  }, [cards]);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const valueStr = await AsyncStorage.getItem("cards");
+        const value = JSON.parse(valueStr);
+        if (valueStr == null) {
+          setCards([
+            {
+              id: 1,
+              titulo: "Nota de ejemplo",
+              descripcion:
+                "Esta es tu primera nota. Podés crear las tuyas con el botón '+' de abajo. Para editar solo entras a la nota y modificas el texto. Para eliminar manten apretada la nota que quieras borrar ",
+            },
+          ]);
+        } else {
+          setCards(value);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    loadData();
+  }, []);
 
   return (
     <View
@@ -57,12 +98,12 @@ export default function Main({ navigation }) {
         </ScrollView>
 
         <Pressable
-          className="m-4 bg-indigo-600 rounded-x1 p4 items-center"
+          className="absolute bottom-6 self-center bg-indigo-600 rounded-full w-14 h-14 flex items-center justify-center"
           onPress={() => {
             navigation.navigate("form", { onCreate: handleCreate });
           }}
         >
-          <Text>Nueva</Text>
+          <FontAwesome6 name="add" size={24} color="black" />
         </Pressable>
       </KeyboardAvoidingView>
     </View>
