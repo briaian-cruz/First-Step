@@ -43,12 +43,15 @@ export default function Form({ route, navigation }) {
           value={tituloInput}
           onChangeText={setTituloInput}
           multiline={true}
+          numberOfLines={6}
           textAlignVertical="top"
         />
         <TextInput
+          className="text-gray-400 h-40"
           value={descripcionInput}
           onChangeText={setDescripcionInput}
           multiline={true}
+          numberOfLines={6}
           textAlignVertical="top"
         />
         <TouchableOpacity

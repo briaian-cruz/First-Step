@@ -17,6 +17,7 @@ import Card from "./Card";
 
 export default function Main({ navigation }) {
   const [cards, setCards] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const firstRender = useRef(true);
 
   const handleCreate = ({ titulo, descripcion }) => {
@@ -72,6 +73,7 @@ export default function Main({ navigation }) {
       } catch (error) {
         console.log(error);
       }
+      setIsLoading(false);
     };
     loadData();
   }, []);
@@ -81,31 +83,37 @@ export default function Main({ navigation }) {
       className="flex-1 bg-gray-950"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
-      <KeyboardAvoidingView behavior="height" style={{ flex: 1 }}>
-        {/* <ActivityIndicator size={"large"} color={"#fff"} /> */}
+      {isLoading ? (
+        <ActivityIndicator
+          size={"large"}
+          color={"#fff"}
+          className="justify-center"
+        />
+      ) : (
+        <KeyboardAvoidingView behavior="height" style={{ flex: 1 }}>
+          <ScrollView>
+            {cards.map((item) => (
+              <Card
+                id={item.id}
+                key={item.id}
+                titulo={item.titulo}
+                descripcion={item.descripcion}
+                onDelete={handleDelete}
+                onEdit={handleEdit}
+              />
+            ))}
+          </ScrollView>
 
-        <ScrollView>
-          {cards.map((item) => (
-            <Card
-              id={item.id}
-              key={item.id}
-              titulo={item.titulo}
-              descripcion={item.descripcion}
-              onDelete={handleDelete}
-              onEdit={handleEdit}
-            />
-          ))}
-        </ScrollView>
-
-        <Pressable
-          className="absolute bottom-6 self-center bg-indigo-600 rounded-full w-14 h-14 flex items-center justify-center"
-          onPress={() => {
-            navigation.navigate("form", { onCreate: handleCreate });
-          }}
-        >
-          <FontAwesome6 name="add" size={24} color="black" />
-        </Pressable>
-      </KeyboardAvoidingView>
+          <Pressable
+            className="absolute bottom-6 self-center bg-indigo-600 rounded-full w-14 h-14 flex items-center justify-center"
+            onPress={() => {
+              navigation.navigate("form", { onCreate: handleCreate });
+            }}
+          >
+            <FontAwesome6 name="add" size={24} color="black" />
+          </Pressable>
+        </KeyboardAvoidingView>
+      )}
     </View>
   );
 }
